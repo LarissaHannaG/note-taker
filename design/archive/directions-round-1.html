@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>note-taker: three directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#111;font:400 16px/1.5 "Instrument Sans",sans-serif;padding:48px 40px 96px}
+main{max-width:1308px;margin:auto}
+.top{max-width:640px;margin-bottom:72px}
+.top h1{font-size:40px;line-height:1.05;letter-spacing:-.04em;font-weight:600;margin-bottom:12px}
+section.dir{padding:40px 0 88px;border-top:1px solid #111}
+.head{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:40px;margin-bottom:36px;align-items:start}
+.head h2{font-size:34px;line-height:1.05;margin-bottom:10px}
+.head p{max-width:36ch}
+.sw{display:flex;flex-wrap:wrap;gap:14px}
+.sw div{font:500 12px/1.4 "Instrument Sans",sans-serif;width:76px}
+.sw i{display:block;height:52px;border-radius:10px;margin-bottom:6px;box-shadow:inset 0 0 0 1px #0002}
+.type b{display:block;font-size:38px;line-height:1.05}
+.type small{display:block;font:400 13px/1.4 "Instrument Sans",sans-serif;color:#555;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,300px);gap:32px;padding:4px}
+.ph{width:300px;height:620px;border-radius:38px;box-shadow:0 0 0 1.5px #111;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ph svg{display:block}
+.ph button{font:inherit;border:0;cursor:default}
+.xl{font-family:"Noto Music"}
+
+/* A */
+.a{font-family:"Instrument Sans",sans-serif}
+.a .ph{background:#fff;padding:34px 16px 16px}
+.a .chip{align-self:flex-start;background:#EDEDED;border-radius:99px;font-size:12px;font-weight:600;padding:5px 11px;margin-bottom:14px}
+.a h3{font-weight:600;font-size:36px;line-height:1;letter-spacing:-.045em;margin-bottom:10px}
+.a .ph p{font-size:14px;line-height:1.4;color:#555}
+.a .panel{flex:1;min-height:0;border-radius:22px;margin:18px 0 12px;overflow:hidden;display:grid;place-items:center}
+.a .btns{display:flex;gap:8px}
+.a .btn{height:50px;border-radius:14px;background:#111;color:#fff;font-weight:600;font-size:15px;flex:1}
+.a .btn.alt{background:#EDEDED;color:#111}
+
+/* B */
+.b{font-family:"Hanken Grotesk",sans-serif}
+.b .ph{background:#fff}
+.b .txt{padding:36px 22px 0;height:172px}
+.b h3{font-weight:500;font-size:44px;line-height:.98;letter-spacing:-.05em}
+.b .ph p{font-size:15px;line-height:1.4;margin-top:12px;color:#444}
+.b .mid{flex:1;min-height:0;position:relative}
+.b .foot{padding:0 22px 24px;display:flex;justify-content:space-between;align-items:center;height:74px}
+.b .link{background:none;font-weight:600;font-size:16px;height:48px;padding:0;color:#111;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.b .link.go{color:#2440F0}
+
+/* C */
+.c{font-family:"Gabarito",sans-serif}
+.c .ph{background:#CDEBD8}
+.c .txt{padding:36px 20px 0;text-align:center;position:relative;z-index:1}
+.c h3{font-weight:800;font-size:42px;line-height:.95;letter-spacing:-.03em}
+.c .ph p{font-size:16px;font-weight:500;margin-top:8px}
+.c .art{position:absolute;inset:0}
+.c .btn{position:absolute;left:20px;right:20px;bottom:20px;height:54px;border-radius:99px;background:#141414;color:#fff;font-weight:700;font-size:17px}
+@media(max-width:900px){body{padding:24px 16px}.head{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ .look{animation:look 3s ease-in-out infinite}
+ @keyframes look{0%,10%{transform:translateX(-9px)}60%{transform:translateX(9px)}80%,100%{transform:translateX(-9px)}}
+}
+</style>
+</head>
+<body><main>
+<div class="top"><h1>note-taker: three directions</h1>
+<p>Each row shows the whole app: photo, crop, reading, result. One thing to do per screen. Phones are drawn at 80% size.</p></div>
+
+<section class="dir a" id="a">
+ <div class="head">
+  <div><h2 style="font-weight:600;letter-spacing:-.04em">A. Note People</h2><p>Closest to your screenshot. White page, tight black headline, and one flat colour panel per step with a little note character doing the job.</p></div>
+  <div class="sw" data-sw="White #FFFFFF,Mist #EDEDED,Ink #111111,Lemon #E9E88F,Orange #EF8F56,Rose #E48D92,Aqua #BFE0E2"></div>
+  <div class="type"><b style="font-weight:600;letter-spacing:-.045em">Snap your sheet.</b><small>Instrument Sans 600, tight, for headlines</small><span>Lay it flat and fill the frame.</span><small>Instrument Sans 400 for everything else</small></div>
+ </div>
+ <div class="row" id="ra"></div>
+</section>
+
+<section class="dir b" id="b">
+ <div class="head">
+  <div><h2 style="font-weight:500;letter-spacing:-.05em">B. Five Lines</h2><p>The most minimal. Five staff lines run through every screen at the same height, and one blue note is always the thing to look at. No panels, no characters.</p></div>
+  <div class="sw" data-sw="White #FFFFFF,Ink #111111,Blue #2440F0"></div>
+  <div class="type"><b style="font-weight:500;letter-spacing:-.05em">Take a photo</b><small>Hanken Grotesk 500, large and light, for headlines</small><span>One page, printed music.</span><small>Hanken Grotesk 400 / 600 for everything else</small></div>
+ </div>
+ <div class="row" id="rb"></div>
+</section>
+
+<section class="dir c" id="c">
+ <div class="head">
+  <div><h2 style="font-weight:800;letter-spacing:-.03em">C. Sheet Eater</h2><p>The bold one. A single giant note head lives at the bottom of the app. You feed it your sheet, it chews, and it sticks out the finished file.</p></div>
+  <div class="sw" data-sw="Mint #CDEBD8,Coral #F27D72,Ink #141414,White #FFFFFF"></div>
+  <div class="type"><b style="font-weight:800;letter-spacing:-.03em">Feed me music</b><small>Gabarito 800, round and chunky, for headlines</small><span style="font-weight:500">One printed page, please.</span><small>Gabarito 500 / 700 for everything else</small></div>
+ </div>
+ <div class="row" id="rc"></div>
+</section>
+</main>
+<script>
+document.querySelectorAll('[data-sw]').forEach(e=>e.innerHTML=e.dataset.sw.split(',').map(s=>{const[n,h]=s.split(' ');return`<div><i style="background:${h}"></i>${n}<br>${h}</div>`}).join(''));
+
+// Ode to Joy. [position above the bottom line, length]
+const L1=[[0,'q'],[0,'q'],[1,'q'],[2,'q'],'|',[2,'q'],[1,'q'],[0,'q'],[-1,'q'],'|'];
+const L2=[[-2,'q'],[-2,'q'],[-1,'q'],[0,'q'],'|',[0,'d'],[-1,'e'],[-1,'h'],'|'];
+function staff({x0,x1,y,sp,notes,time,ink='#111',lines=ink,lw=1,color=()=>ink,show=99}){
+ let s='';for(let i=0;i<5;i++)s+=`<path d="M${x0} ${y+i*sp}H${x1}" stroke="${lines}" stroke-width="${lw}"/>`;
+ s+=`<text class="xl" x="${x0+sp*.4}" y="${y+3*sp}" font-size="${sp*4}" fill="${ink}">&#x1D11E;</text>`;
+ let start=x0+sp*3.9;
+ if(time){s+=`<g font-family="Georgia,serif" font-weight="700" font-size="${sp*2.5}" fill="${ink}" text-anchor="middle"><text x="${start+sp*.3}" y="${y+sp*1.88}">4</text><text x="${start+sp*.3}" y="${y+sp*3.88}">4</text></g>`;start+=sp*1.6}
+ const step=(x1-start)/notes.length;let n=0;
+ notes.forEach((o,i)=>{const x=start+step*(i+.5);
+  if(o==='|'){const bx=i===notes.length-1?x1:x;s+=`<path d="M${bx} ${y}v${4*sp}" stroke="${ink}" stroke-width="${lw}"/>`;return}
+  if(n>=show)return;const c=color(n++),[p,d]=o,cy=y+4*sp-p*sp/2;
+  if(p===-2)s+=`<path d="M${x-sp} ${cy}h${2*sp}" stroke="${ink}" stroke-width="${lw}"/>`;
+  s+=`<ellipse cx="${x}" cy="${cy}" rx="${sp*.6}" ry="${sp*.42}" transform="rotate(-20 ${x} ${cy})" fill="${d==='h'?'#fff':c}" stroke="${c}" stroke-width="${d==='h'?sp*.2:0}"/><path d="M${x+sp*.55} ${cy-sp*.15}v${-sp*3.2}" stroke="${c}" stroke-width="${Math.max(1,sp*.15)}" fill="none"/>`;
+  if(d==='d')s+=`<circle cx="${x+sp*1.15}" cy="${cy-sp*.3}" r="${sp*.18}" fill="${c}"/>`;
+  if(d==='e')s+=`<path d="M${x+sp*.55} ${cy-sp*3.35}q${sp*.1} ${sp*.9} ${sp*.8} ${sp*1.5}q${sp*.3} ${sp*.5} 0 ${sp}" stroke="${c}" stroke-width="${sp*.2}" fill="none"/>`;
+ });return s}
+
+// The user's photo: a sheet lying slightly crooked on a table, 200 x 260
+const sheet=`<rect width="150" height="200" fill="#FBF8F0"/><text x="75" y="20" font-family="Georgia,serif" font-size="10" text-anchor="middle">Ode to Joy</text>`+[36,80,124,166].map((y,i)=>staff({x0:10,x1:140,y,sp:4.4,notes:i%2?L2:L1,time:i===0,lw:.5})).join('');
+const photo=`<rect width="200" height="260" fill="#A89582"/><g transform="translate(32 26) rotate(4)">${sheet}</g>`;
+const cropBox=(c,dot)=>`<path d="M32 26L182 36L168 236L18 225Z" fill="none" stroke="${c}" stroke-width="2"/>`+[[32,26],[182,36],[168,236],[18,225]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${dot}" stroke="${c}" stroke-width="2"/>`).join('');
+const S='stroke="#111" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const sleepy=(x,y,g=26)=>`<path d="M${x-g/2-9} ${y}q9-13 18 0M${x+g/2-9} ${y}q9-13 18 0" ${S}/>`;
+
+// ---------- A
+const A=(n,h,p,bg,art,b)=>`<div class="ph"><span class="chip">${n} of 4</span><h3>${h}</h3><p>${p}</p><div class="panel" style="background:${bg}">${art}</div><div class="btns">${b}</div></div>`;
+const a1=`<svg viewBox="0 0 268 300" width="100%" height="100%"><path d="M176 172V42q6 34 40 44" stroke="#EF8F56" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="122" cy="184" rx="68" ry="50" transform="rotate(-18 122 184)" fill="#EF8F56"/>${sleepy(118,166)}
+<path d="M66 214q-6 26 24 30M180 196q22 30-10 46" ${S}/><rect x="92" y="212" width="76" height="52" rx="10" fill="#fff" stroke="#111" stroke-width="3"/><path d="M112 212l6-10h24l6 10" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="130" cy="238" r="14" ${S}/><circle cx="90" cy="244" r="9" fill="#EF8F56"/><circle cx="170" cy="242" r="9" fill="#EF8F56"/></svg>`;
+const a2=`<svg viewBox="-24 -14 248 288" width="100%" height="100%"><defs><clipPath id="r1"><rect width="200" height="260" rx="14"/></clipPath></defs><g clip-path="url(#r1)">${photo}</g>${cropBox('#111','#fff')}</svg>`;
+const a3=`<svg viewBox="0 0 268 300" width="100%" height="100%"><path d="M186 158V34" stroke="#E48D92" stroke-width="20" stroke-linecap="round"/><ellipse cx="130" cy="160" rx="70" ry="52" transform="rotate(-18 130 160)" fill="#E48D92"/><circle cx="106" cy="150" r="19" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="152" cy="150" r="19" fill="#fff" stroke="#111" stroke-width="3"/><path d="M125 150h8" ${S}/><g class="look"><circle cx="106" cy="155" r="5"/><circle cx="152" cy="155" r="5"/></g>
+<path d="M60 234l74 12 74-12v-42l-74 12-74-12z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M134 204v42M74 208l46 8M74 220l46 8M194 208l-46 8M194 220l-46 8" ${S}/><circle cx="60" cy="214" r="9" fill="#E48D92"/><circle cx="208" cy="214" r="9" fill="#E48D92"/></svg>`;
+const a4=`<svg viewBox="0 0 268 300" width="100%" height="100%"><rect x="12" y="14" width="244" height="160" rx="14" fill="#fff"/>${staff({x0:24,x1:244,y:44,sp:7,notes:L1,time:true})}${staff({x0:24,x1:244,y:114,sp:7,notes:L2})}
+<path d="M108 252V204L198 194V244" stroke="#EF8F56" stroke-width="13" fill="none" stroke-linejoin="round"/><ellipse cx="85" cy="256" rx="32" ry="24" transform="rotate(-18 85 256)" fill="#EF8F56"/><ellipse cx="175" cy="248" rx="32" ry="24" transform="rotate(-18 175 248)" fill="#EF8F56"/><path d="M69 253q5-8 10 0M88 253q5-8 10 0M76 262q7 8 14 0M159 245q5-8 10 0M178 245q5-8 10 0M166 254q7 8 14 0" ${S.replace('3"','2.5"')}/></svg>`;
+ra.innerHTML=A(1,'Snap your sheet.','Lay it flat and fill the frame.','#E9E88F',a1,'<button class="btn">Take photo</button><button class="btn alt">Upload</button>')
++A(2,'Straighten it.','Drag the corners to the page.','#EDEDED',a2,'<button class="btn">Looks good</button>')
++A(3,'Reading it.','This can take a moment.','#BFE0E2',a3,'<button class="btn alt">Cancel</button>')
++A(4,'Here you go.','Compare it with your photo.','#E9E88F',a4,'<button class="btn">Download</button><button class="btn alt">Photo</button>');
+
+// ---------- B: staff always at the same height
+const B=(h,p,mid,l,r)=>`<div class="ph"><div class="txt"><h3>${h}</h3><p>${p}</p></div><div class="mid"><svg viewBox="0 0 300 374" width="300" height="374">${mid}</svg></div><div class="foot">${l}${r}</div></div>`;
+const five=[0,1,2,3,4].map(i=>`<path d="M0 ${110+i*36}H300" stroke="#111" stroke-width="1.5"/>`).join('');
+const b1=five+`<path d="M206 176V34" stroke="#2440F0" stroke-width="7"/><ellipse cx="150" cy="182" rx="62" ry="46" transform="rotate(-20 150 182)" fill="#2440F0"/><g stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"><path d="M126 170h12l5-8h16l5 8h12v28h-50z"/><circle cx="151" cy="183" r="8"/></g>`;
+const b2=five+`<g transform="translate(41 38) scale(1.09)">${photo}${cropBox('#2440F0','#fff')}</g>`;
+const b3=five+[[40,254],[104,236],[168,200]].map(([x,y])=>`<path d="M${x+20} ${y-4}v-104" stroke="#111" stroke-width="3.5"/><ellipse cx="${x}" cy="${y}" rx="23" ry="16" transform="rotate(-20 ${x} ${y})" fill="#111"/>`).join('')+`<path d="M256 178V74" stroke="#2440F0" stroke-width="3.5"/><ellipse cx="236" cy="182" rx="23" ry="16" transform="rotate(-20 236 182)" fill="#2440F0"/>`;
+const b4=staff({x0:0,x1:300,y:62,sp:10,notes:L1,time:true,lw:1.2})+staff({x0:0,x1:300,y:172,sp:10,notes:L2,lw:1.2,color:i=>i===6?'#2440F0':'#111'})+staff({x0:0,x1:300,y:282,sp:10,notes:L1,lw:1.2});
+rb.innerHTML=B('Take<br>a photo','One page, printed music.',b1,'<button class="link">or upload one</button>','')
++B('Set the<br>corners','Drag them to the page.',b2,'<button class="link">Retake</button>','<button class="link go">Next</button>')
++B('Reading<br>your notes','Bar 3 of 16',b3,'<button class="link">Cancel</button>','')
++B('Ready to<br>download','Compare it with your photo.',b4,'<button class="link">See photo</button>','<button class="link go">Download</button>');
+
+// ---------- C: one giant note head
+const body=(y,cut=0)=>`<path d="M262 ${y+90}V${y-150+cut}" stroke="#F27D72" stroke-width="34"/><ellipse cx="138" cy="${y+130}" rx="196" ry="150" transform="rotate(-18 138 ${y+130})" fill="#F27D72"/>`;
+const eye=(x,y,dx=0,dy=0,r=24,k='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><g class="${k}"><circle cx="${x+dx}" cy="${y+dy}" r="${r*.46}" fill="#141414"/></g>`;
+const C=(h,p,art,b)=>`<div class="ph"><div class="txt"><h3>${h}</h3><p>${p}</p></div><svg class="art" viewBox="0 0 300 620" width="300" height="620">${art}</svg>${b?`<button class="btn">${b}</button>`:''}</div>`;
+const c1=body(330)+eye(98,372,3,6)+eye(172,360,3,6)+`<ellipse cx="142" cy="462" rx="66" ry="54" fill="#141414"/><g stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"><path d="M112 448h16l7-11h18l7 11h16v36h-64z"/><circle cx="144" cy="465" r="10"/></g>`;
+const c2=body(420)+eye(98,446,4,-10)+eye(172,434,4,-10)+`<g transform="translate(66 160) scale(.84)"><g>${photo}</g>${cropBox('#141414','#F27D72')}</g>`+`<ellipse cx="64" cy="376" rx="22" ry="16" fill="#F27D72"/><ellipse cx="236" cy="376" rx="22" ry="16" fill="#F27D72"/>`;
+const c3=body(330)+eye(98,372,0,6,24,'look')+eye(172,360,0,6,24,'look')+`<path d="M84 468q16-18 30 0t30 0 30 0 26-6" stroke="#141414" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(112 474) rotate(-3)"><path d="M0 0h52v34l-9-7-8 7-9-7-9 7-8-7-9 7z" fill="#FBF8F0"/><path d="M6 8h40M6 13h40M6 18h40" stroke="#141414" stroke-width="1"/></g>`;
+const c4=body(230,60)+`<path d="M76 276q18-22 38 0M150 264q18-22 38 0" stroke="#141414" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M52 322Q142 296 232 316Q226 400 142 400Q62 400 52 322Z" fill="#141414"/><rect x="28" y="342" width="244" height="190" rx="16" fill="#fff"/>${staff({x0:42,x1:258,y:374,sp:7.4,notes:L1,time:true})}${staff({x0:42,x1:258,y:456,sp:7.4,notes:L2})}`;
+rc.innerHTML=C('Feed me music','One printed page, please.',c1,'Upload instead')
++C('Hold it straight','Drag the corners to the page.',c2,'Eat it')
++C('Chewing…','Bar 3 of 16',c3,'')
++C('All done','Compare it with your photo.',c4,'Download file');
+</script>
+</body></html>

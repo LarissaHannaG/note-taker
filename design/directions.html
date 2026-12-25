@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>note-taker: laptop first</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#111;font:400 16px/1.5 "Instrument Sans",sans-serif;padding:48px 40px 96px}
+main{max-width:1640px;margin:auto}
+.top{max-width:640px;margin-bottom:72px}
+.top h1{font-size:40px;line-height:1.05;letter-spacing:-.04em;font-weight:600;margin-bottom:12px}
+section.dir{padding:40px 0 88px;border-top:1px solid #111}
+.head{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:40px;margin-bottom:36px;align-items:start}
+.head h2{font-size:34px;line-height:1.05;margin-bottom:10px}
+.head p{max-width:36ch}
+.sw{display:flex;flex-wrap:wrap;gap:14px}
+.sw div{font:500 12px/1.4 "Instrument Sans",sans-serif;width:76px}
+.sw i{display:block;height:52px;border-radius:10px;margin-bottom:6px;box-shadow:inset 0 0 0 1px #0002}
+.type b{display:block;font-size:38px;line-height:1.05}
+.type small{display:block;font:400 13px/1.4 "Instrument Sans",sans-serif;color:#555;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,300px);gap:32px;padding:4px}
+.ph{width:300px;height:620px;border-radius:38px;box-shadow:0 0 0 1.5px #111;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ph svg{display:block}
+.ph button{font:inherit;border:0;cursor:default}
+.xl{font-family:"Noto Music"}
+
+/* A */
+.a{font-family:"Instrument Sans",sans-serif}
+.a .ph{background:#fff;padding:34px 16px 16px}
+.a .chip{align-self:flex-start;background:#EDEDED;border-radius:99px;font-size:12px;font-weight:600;padding:5px 11px;margin-bottom:14px}
+.a h3{font-weight:600;font-size:36px;line-height:1;letter-spacing:-.045em;margin-bottom:10px}
+.a .ph p{font-size:14px;line-height:1.4;color:#555}
+.a .panel{flex:1;min-height:0;border-radius:22px;margin:18px 0 12px;overflow:hidden;display:grid;place-items:center}
+.a .pic{width:100%;height:100%}
+.a .panel.score{background:#fff;box-shadow:inset 0 0 0 1.5px #EDEDED}
+.a .btns{display:flex;gap:8px}
+.a .btn{height:50px;border-radius:14px;background:#111;color:#fff;font-weight:600;font-size:15px;flex:1}
+.a .btn.alt{background:#EDEDED;color:#111}
+
+
+.size{font-weight:600;font-size:24px;letter-spacing:-.03em;margin:56px 0 20px}
+.size small{font:400 14px "Instrument Sans",sans-serif;color:#555;letter-spacing:0;margin-left:8px}
+.laps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:32px}
+.lap{container-type:inline-size;aspect-ratio:16/10;border-radius:14px;box-shadow:0 0 0 1.5px #111;overflow:hidden}
+/* 1u = 1px on a 1280px wide laptop */
+.scr{--u:calc(100cqw / 1280);width:100%;height:100%;padding:calc(32*var(--u));display:grid;grid-template-columns:calc(408*var(--u)) 1fr;gap:calc(32*var(--u))}
+.scr .side{display:flex;flex-direction:column;align-items:flex-start;padding:calc(8*var(--u)) 0 0 calc(8*var(--u))}
+.scr .chip{font-size:calc(15*var(--u));line-height:calc(20*var(--u));padding:calc(6*var(--u)) calc(14*var(--u));margin:0 0 calc(24*var(--u))}
+.scr h3{font-size:calc(80*var(--u));line-height:.95;margin:0 0 calc(20*var(--u))}
+.scr p{font-size:calc(20*var(--u));line-height:1.4;color:#555;max-width:18em}
+.a .scr .btn{font:600 calc(18*var(--u)) "Instrument Sans",sans-serif;border:0;flex:none;height:calc(60*var(--u));padding:0 calc(36*var(--u));border-radius:calc(18*var(--u))}
+.scr .side button{margin-top:auto;min-width:calc(200*var(--u))}
+.scr .panel{margin:0;border-radius:calc(28*var(--u));min-width:0;min-height:0;flex:none}
+.scr svg{display:block}
+.scr.done{grid-template-columns:calc(408*var(--u)) 1fr;grid-template-rows:auto 1fr;gap:calc(24*var(--u)) calc(24*var(--u))}
+.scr.done header{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;padding:calc(8*var(--u)) 0 0 calc(8*var(--u))}
+.scr.done h3{font-size:calc(48*var(--u));margin-bottom:calc(6*var(--u))}
+.scr.done .chip{display:inline-block;margin-bottom:calc(14*var(--u))}
+.scr .shot{background:#EDEDED}
+
+.a .scr .field{margin-top:auto;width:100%;height:calc(60*var(--u));border-radius:calc(18*var(--u));box-shadow:inset 0 0 0 calc(2*var(--u)) #111;padding:0 calc(20*var(--u));display:flex;align-items:center;font-size:calc(20*var(--u));letter-spacing:.2em}
+.a .scr .field+.btn{margin-top:calc(12*var(--u))}
+.a .scr .err{color:#111;font-size:calc(17*var(--u));margin-top:calc(10*var(--u))}
+.a .scr .two{display:flex;gap:calc(12*var(--u))}
+.a .ph .field{height:50px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #111;padding:0 16px;display:flex;align-items:center;letter-spacing:.2em;margin-bottom:8px}
+.a .bar{display:flex;justify-content:space-between;align-items:flex-start}
+.a .bar .new{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;box-shadow:inset 0 0 0 1.5px #EDEDED}
+
+@media(max-width:900px){body{padding:24px 16px}.head{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ .pendulum{animation:swing 1.1s ease-in-out infinite alternate}
+ @keyframes swing{from{transform:rotate(0)}to{transform:rotate(-34deg)}}
+}
+</style>
+</head>
+<body><main>
+<div class="top"><h1>note-taker: laptop first</h1>
+<p>The passcode once, then the same four steps, laid out for a laptop: words and buttons on the left, one big panel on the right. The result shows the photo and the notation next to each other. Phones get the stacked version further down.</p></div>
+
+<section class="dir a" id="a">
+ <div class="head">
+  <div><h2 style="font-weight:600;letter-spacing:-.04em">Note People</h2><p>White page, tight black headline, and one flat drawing with a little note character on the steps where you wait or start. The result screen is only the notation.</p></div>
+  <div class="sw" data-sw="White #FFFFFF,Mist #EDEDED,Ink #111111,Sky #C3D7EA,Captain #4173B0,Navy #2B4C6D,Rose #EABCB5,Poppy #EB8861,Sunshine #EDCE7A"></div>
+  <div class="type"><b style="font-weight:600;letter-spacing:-.045em">Snap your sheet.</b><small>Instrument Sans 600, tight, for headlines</small><span>Lay it flat and fill the frame.</span><small>Instrument Sans 400 for everything else</small></div>
+ </div>
+ <h2 class="size">Laptop <small>1280 × 800, drawn smaller</small></h2>
+ <div class="laps" id="la"></div>
+ <h2 class="size">Phone <small>drawn at 80%</small></h2>
+ <div class="row" id="ra"></div>
+</section>
+
+</main>
+<template id="d-gramophone"><svg class="pic" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="-350 0 1600 1200" role="img"><title>A gramophone playing</title><rect x="-350" y="0" width="1600" height="1200" rx="0" fill="#EABCB5" /><circle cx="450" cy="570" r="335" fill="#F2F1EC"/><path d="M-350 862Q-170 896 0 880Q220 842 450 872T900 860Q1080 850 1250 872V1200H-350Z" fill="#EDCE7A"/><ellipse cx="385" cy="962" rx="260" ry="22" fill="#D9B963" transform="rotate(0 385 962)"/><ellipse cx="735" cy="988" rx="92" ry="15" fill="#D9B963" transform="rotate(0 735 988)"/><g transform="translate(385 962) rotate(0) scale(1.02)" ><path d="M150-318C236-290 226-200 150-160" fill="none" stroke="#D6B45C" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><rect x="-190" y="-150" width="380" height="134" rx="26" fill="#4173B0" /><rect x="-216" y="-36" width="432" height="36" rx="16" fill="#2B4C6D" /><ellipse cx="0" cy="-152" rx="168" ry="26" fill="#2B4C6D" transform="rotate(0 0 -152)"/><ellipse cx="0" cy="-154" rx="54" ry="9" fill="#EABCB5" transform="rotate(0 0 -154)"/><path d="M-190-88h-46v-42" fill="none" stroke="#2B4C6D" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-236" cy="-136" r="17" fill="#EB8861"/><rect x="-60" y="-108" width="120" height="44" rx="22" fill="#F2F1EC" /><g transform="translate(152 -322) rotate(26) scale(1)" ><path d="M0-20C-110-32-186-84-240-184V184C-186 84-110 32 0 20Z" fill="#EDCE7A"/><ellipse cx="-240" cy="0" rx="66" ry="186" fill="#D6B45C" transform="rotate(0 -240 0)"/><ellipse cx="-246" cy="0" rx="40" ry="130" fill="#EB8861" transform="rotate(0 -246 0)"/></g></g><g transform="translate(215 340) rotate(-10) scale(1.0)" ><ellipse cx="0" cy="0" rx="28" ry="20" fill="#2B4C6D" transform="rotate(-18 0 0)"/><path d="M23-6V-100q4 26 32 36" fill="none" stroke="#2B4C6D" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(520 340) rotate(12) scale(0.8)" ><ellipse cx="0" cy="0" rx="28" ry="20" fill="#2B4C6D" transform="rotate(-18 0 0)"/><path d="M23-6V-100" fill="none" stroke="#2B4C6D" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(730 988) rotate(0) scale(1)" ><path d="M56-62V-218q6 40 48 52" fill="none" stroke="#EB8861" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-52" rx="72" ry="52" fill="#EB8861" transform="rotate(-16 0 -52)"/><path d="M-38-56q11-15 23-2M10-66q11-15 23-2" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14-38q14 14 28-3" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg></template>
+<template id="d-camera"><svg class="pic" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="-350 0 1600 1200" role="img"><title>An instant camera printing a sheet of music</title><rect x="-350" y="0" width="1600" height="1200" rx="0" fill="#EDCE7A" /><circle cx="450" cy="570" r="335" fill="#EABCB5"/><path d="M-350 862Q-170 896 0 880Q220 842 450 872T900 860Q1080 850 1250 872V1200H-350Z" fill="#C3D7EA"/><ellipse cx="385" cy="962" rx="260" ry="22" fill="#A9C1D8" transform="rotate(0 385 962)"/><ellipse cx="735" cy="988" rx="92" ry="15" fill="#A9C1D8" transform="rotate(0 735 988)"/><g transform="translate(385 962) rotate(0) scale(1.04)" ><g transform="translate(0 -300) rotate(-6) scale(1)" ><rect x="-130" y="-215" width="260" height="260" rx="14" fill="#F2F1EC" /><path d="M-100 -165h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -152h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -139h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -126h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -113h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-60" cy="-119.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -60 -119.5)"/><path d="M-51 -121.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-15" cy="-132.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -15 -132.5)"/><path d="M-6 -134.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="30" cy="-145.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 30 -145.5)"/><path d="M39 -147.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="72" cy="-139.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 72 -139.0)"/><path d="M81 -141.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -70h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -57h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -44h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -31h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-100 -18h200" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-60" cy="-44.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -60 -44.0)"/><path d="M-51 -46.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-15" cy="-31.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -15 -31.0)"/><path d="M-6 -33.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="30" cy="-37.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 30 -37.5)"/><path d="M39 -39.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="72" cy="-24.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 72 -24.5)"/><path d="M81 -26.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-172" y="-326" width="78" height="60" rx="18" fill="#EB8861" /><rect x="-215" y="-300" width="430" height="300" rx="52" fill="#2B4C6D" /><path d="M-215-74H215V-52a52 52 0 0 1-52 52H-163a52 52 0 0 1-52-52Z" fill="#1F3A55"/><circle cx="0" cy="-142" r="108" fill="#F2F1EC"/><circle cx="0" cy="-142" r="82" fill="#4173B0"/><circle cx="0" cy="-142" r="44" fill="#C3D7EA"/><circle cx="-18" cy="-160" r="13" fill="#F2F1EC"/><rect x="116" y="-262" width="66" height="44" rx="14" fill="#EDCE7A" /><circle cx="-150" cy="-240" r="16" fill="#EDCE7A"/></g><g transform="translate(730 988) rotate(0) scale(1)" ><path d="M56-62V-218q6 40 48 52" fill="none" stroke="#EB8861" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-52" rx="72" ry="52" fill="#EB8861" transform="rotate(-16 0 -52)"/><path d="M-38-56q11-15 23-2M10-66q11-15 23-2" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14-38q14 14 28-3" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg></template>
+<template id="d-metronome"><svg class="pic" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="-350 0 1600 1200" role="img"><title>A metronome keeping time</title><rect x="-350" y="0" width="1600" height="1200" rx="0" fill="#C3D7EA" /><circle cx="450" cy="570" r="335" fill="#F2F1EC"/><path d="M-350 862Q-170 896 0 880Q220 842 450 872T900 860Q1080 850 1250 872V1200H-350Z" fill="#EDCE7A"/><ellipse cx="385" cy="962" rx="260" ry="22" fill="#D9B963" transform="rotate(0 385 962)"/><ellipse cx="735" cy="988" rx="92" ry="15" fill="#D9B963" transform="rotate(0 735 988)"/><g transform="translate(385 958) rotate(0) scale(1.08)" ><rect x="-140" y="-14" width="50" height="28" rx="10" fill="#2B4C6D" /><rect x="90" y="-14" width="50" height="28" rx="10" fill="#2B4C6D" /><path d="M-84-478Q-78-510-46-510H46Q78-510 84-478L172-30Q176 0 146 0H-146Q-176 0-172-30Z" fill="#4173B0"/><path d="M-46-452Q-44-468-30-468H30Q44-468 46-452L100-140H-100Z" fill="#F2F1EC"/><path d="M-14 -420h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -382h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -344h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -306h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -268h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -230h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -192h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -154h28" fill="none" stroke="#2B4C6D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-150-140H150L172-30Q176 0 146 0H-146Q-176 0-172-30Z" fill="#335D91"/><g transform="translate(0 -128) rotate(17) scale(1)" ><g class="pendulum"><path d="M0 0V-400" fill="none" stroke="#2B4C6D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-42-306H42L30-236H-30Z" fill="#EB8861"/></g></g><circle cx="0" cy="-128" r="20" fill="#2B4C6D"/><rect x="-50" y="-76" width="100" height="32" rx="16" fill="#EDCE7A" /></g><g transform="translate(730 988) rotate(0) scale(1)" ><path d="M56-62V-218q6 40 48 52" fill="none" stroke="#EB8861" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-52" rx="72" ry="52" fill="#EB8861" transform="rotate(-16 0 -52)"/><path d="M-38-56q11-15 23-2M10-66q11-15 23-2" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14-38q14 14 28-3" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg></template>
+<template id="d-stand"><svg class="pic" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="-350 0 1600 1200" role="img"><title>A music stand with a sheet slipping off</title><rect x="-350" y="0" width="1600" height="1200" rx="0" fill="#EABCB5" /><circle cx="450" cy="570" r="335" fill="#EDCE7A"/><path d="M-350 862Q-170 896 0 880Q220 842 450 872T900 860Q1080 850 1250 872V1200H-350Z" fill="#C3D7EA"/><ellipse cx="385" cy="962" rx="260" ry="22" fill="#A9C1D8" transform="rotate(0 385 962)"/><ellipse cx="735" cy="988" rx="92" ry="15" fill="#A9C1D8" transform="rotate(0 735 988)"/><g transform="translate(385 962) rotate(0) scale(1.08)" ><path d="M0-300V-90L-125 -6M0-90L125-6M0-90V-20" fill="none" stroke="#2B4C6D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 -290) rotate(-4) scale(1)" ><rect x="-205" y="-270" width="410" height="290" rx="26" fill="#2B4C6D" /><rect x="-225" y="0" width="450" height="38" rx="19" fill="#4173B0" /></g><g transform="translate(62 -392) rotate(15) scale(1)" ><rect x="-125" y="-165" width="250" height="320" rx="12" fill="#F2F1EC" /><path d="M-95 -115h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 -102h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 -89h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 -76h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 -63h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-55" cy="-69.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -55 -69.5)"/><path d="M-46 -71.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-5" cy="-89.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -5 -89.0)"/><path d="M4 -91.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="-76.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 45 -76.0)"/><path d="M54 -78.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 -5h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 8h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 21h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 34h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-95 47h190" fill="none" stroke="#2B4C6D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-55" cy="14.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -55 14.5)"/><path d="M-46 12.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-5" cy="27.5" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 -5 27.5)"/><path d="M4 25.5v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="21.0" rx="11" ry="8" fill="#2B4C6D" transform="rotate(-18 45 21.0)"/><path d="M54 19.0v-40" fill="none" stroke="#2B4C6D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(730 988) rotate(0) scale(1)" ><path d="M56-62V-218q6 40 48 52" fill="none" stroke="#EB8861" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-52" rx="72" ry="52" fill="#EB8861" transform="rotate(-16 0 -52)"/><circle cx="-24" cy="-58" r="7" fill="#2B4C6D"/><circle cx="20" cy="-66" r="7" fill="#2B4C6D"/><path d="M-14-30q12-14 26-4" fill="none" stroke="#2B4C6D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg></template>
+<script>
+document.querySelectorAll('[data-sw]').forEach(e=>e.innerHTML=e.dataset.sw.split(',').map(s=>{const[n,h]=s.split(' ');return`<div><i style="background:${h}"></i>${n}<br>${h}</div>`}).join(''));
+
+// Ode to Joy. [position above the bottom line, length]
+const L1=[[0,'q'],[0,'q'],[1,'q'],[2,'q'],'|',[2,'q'],[1,'q'],[0,'q'],[-1,'q'],'|'];
+const L2=[[-2,'q'],[-2,'q'],[-1,'q'],[0,'q'],'|',[0,'d'],[-1,'e'],[-1,'h'],'|'];
+function staff({x0,x1,y,sp,notes,time,ink='#111',lines=ink,lw=1,color=()=>ink,show=99}){
+ let s='';for(let i=0;i<5;i++)s+=`<path d="M${x0} ${y+i*sp}H${x1}" stroke="${lines}" stroke-width="${lw}"/>`;
+ s+=`<text class="xl" x="${x0+sp*.4}" y="${y+3*sp}" font-size="${sp*4}" fill="${ink}">&#x1D11E;</text>`;
+ let start=x0+sp*3.9;
+ if(time){s+=`<g font-family="Georgia,serif" font-weight="700" font-size="${sp*2.5}" fill="${ink}" text-anchor="middle"><text x="${start+sp*.3}" y="${y+sp*1.88}">4</text><text x="${start+sp*.3}" y="${y+sp*3.88}">4</text></g>`;start+=sp*1.6}
+ const step=(x1-start)/notes.length;let n=0;
+ notes.forEach((o,i)=>{const x=start+step*(i+.5);
+  if(o==='|'){const bx=i===notes.length-1?x1:x;s+=`<path d="M${bx} ${y}v${4*sp}" stroke="${ink}" stroke-width="${lw}"/>`;return}
+  if(n>=show)return;const c=color(n++),[p,d]=o,cy=y+4*sp-p*sp/2;
+  if(p===-2)s+=`<path d="M${x-sp} ${cy}h${2*sp}" stroke="${ink}" stroke-width="${lw}"/>`;
+  s+=`<ellipse cx="${x}" cy="${cy}" rx="${sp*.6}" ry="${sp*.42}" transform="rotate(-20 ${x} ${cy})" fill="${d==='h'?'#fff':c}" stroke="${c}" stroke-width="${d==='h'?sp*.2:0}"/><path d="M${x+sp*.55} ${cy-sp*.15}v${-sp*3.2}" stroke="${c}" stroke-width="${Math.max(1,sp*.15)}" fill="none"/>`;
+  if(d==='d')s+=`<circle cx="${x+sp*1.15}" cy="${cy-sp*.3}" r="${sp*.18}" fill="${c}"/>`;
+  if(d==='e')s+=`<path d="M${x+sp*.55} ${cy-sp*3.35}q${sp*.1} ${sp*.9} ${sp*.8} ${sp*1.5}q${sp*.3} ${sp*.5} 0 ${sp}" stroke="${c}" stroke-width="${sp*.2}" fill="none"/>`;
+ });return s}
+
+// The user's photo: a sheet lying slightly crooked on a table, 200 x 260
+const sheet=`<rect width="150" height="200" fill="#FBF8F0"/><text x="75" y="20" font-family="Georgia,serif" font-size="10" text-anchor="middle">Ode to Joy</text>`+[36,80,124,166].map((y,i)=>staff({x0:10,x1:140,y,sp:4.4,notes:i%2?L2:L1,time:i===0,lw:.5})).join('');
+const photo=`<rect width="200" height="260" fill="#A89582"/><g transform="translate(32 26) rotate(4)">${sheet}</g>`;
+const cropBox=(c,dot)=>`<path d="M32 26L182 36L168 236L18 225Z" fill="none" stroke="${c}" stroke-width="2"/>`+[[32,26],[182,36],[168,236],[18,225]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${dot}" stroke="${c}" stroke-width="2"/>`).join('');
+
+// ---------- A
+const A=(n,h,p,bg,art,b)=>`<div class="ph"><span class="chip">${n} of 4</span><h3>${h}</h3><p>${p}</p><div class="panel" style="background:${bg}">${art}</div><div class="btns">${b}</div></div>`;
+const D=n=>document.getElementById('d-'+n).innerHTML;
+const a2=`<svg viewBox="-24 -14 248 288" width="100%" height="100%"><defs><clipPath id="r1"><rect width="200" height="260" rx="14"/></clipPath></defs><g clip-path="url(#r1)">${photo}</g>${cropBox('#111','#fff')}</svg>`;
+const a4=`<svg viewBox="0 0 268 344" width="100%" height="100%">${[L1,L2,L1,L2].map((n,i)=>staff({x0:12,x1:256,y:34+i*82,sp:8.4,notes:n,time:i===0})).join('')}</svg>`;
+const L=(n,h,p,bg,art,b)=>`<div class="lap"><div class="scr"><div class="side"><span class="chip">${n}</span><h3>${h}</h3><p>${p}</p>${b}</div><div class="panel" style="background:${bg}">${art}</div></div></div>`;
+const wide=`<svg viewBox="0 0 760 590" width="100%" height="100%">${[L1,L2,L1,L2].map((n,i)=>staff({x0:36,x1:724,y:58+i*140,sp:13,notes:n,time:i===0,lw:1.4})).join('')}</svg>`;
+const flat=`<svg viewBox="-14 -12 178 224" width="100%" height="100%">${sheet}</svg>`;
+la.innerHTML=L('Hello','Passcode, please.','You only need it once on this device.','none',D('gramophone'),'<div class="field">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</div><button class="btn">Continue</button>')
++L('1 of 4','Add your sheet.','Upload a sharp photo of one page, taken straight from above.','none',D('camera'),'<button class="btn">Upload photo</button>')
++L('2 of 4','Straighten it.','Drag the corners to the page.','#EDEDED',a2,'<button class="btn">Looks good</button>')
++L('3 of 4','Reading it.','This can take a minute.','none',D('metronome'),'<button class="btn alt">Cancel</button>')
++`<div class="lap"><div class="scr done"><header><div><span class="chip">4 of 4</span><h3>Here you go.</h3><p>Compare it with your photo.</p></div><div class="two"><button class="btn alt">New sheet</button><button class="btn">Download</button></div></header><div class="panel shot">${flat}</div><div class="panel score">${wide}</div></div></div>`
++L('No luck','Can\u2019t read\u00a0it.','Try again with more light, straight from above.','none',D('stand'),'<button class="btn">New photo</button>');
+ra.innerHTML=`<div class="ph"><span class="chip">Hello</span><h3>Passcode, please.</h3><p>You only need it once on this device.</p><div class="panel">${D('gramophone')}</div><div class="field">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</div><div class="btns"><button class="btn">Continue</button></div></div>`
++A(1,'Snap your sheet.','Lay it flat and fill the frame.','none',D('camera'),'<button class="btn">Take photo</button><button class="btn alt">Upload</button>')
++A(2,'Straighten it.','Drag the corners to the page.','#EDEDED',a2,'<button class="btn">Looks good</button>')
++A(3,'Reading it.','This can take a minute.','none',D('metronome'),'<button class="btn alt">Cancel</button>')
++`<div class="ph"><div class="bar"><span class="chip">4 of 4</span><span class="new">New sheet</span></div><h3>Here you go.</h3><p>Compare it with your photo.</p><div class="panel score">${a4}</div><div class="btns"><button class="btn">Download</button><button class="btn alt">Photo</button></div></div>`
++`<div class="ph"><span class="chip">No luck</span><h3>Can\u2019t read it.</h3><p>Try again with more light, straight from above.</p><div class="panel">${D('stand')}</div><div class="btns"><button class="btn">New photo</button><button class="btn alt">Upload</button></div></div>`;
+</script>
+</body></html>

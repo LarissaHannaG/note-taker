@@ -1,0 +1,80 @@
+/* Layout of the screens, see design/DIRECTION.md. The phone comes first here, the laptop below.
+   900px is tokens.size.wide: CSS can't read variables in a media query. */
+.screen, .result { height: 100dvh; padding: var(--space-md); padding-bottom: max(var(--space-md), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--space-md); }
+.laptop { display: none !important; }
+
+.words h1 { outline: none; margin-bottom: var(--space-sm); }
+.label { display: inline-block; background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-xs) var(--space-sm); margin-bottom: var(--space-md); font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--font-body-strong-weight); }
+.help { color: var(--color-muted); text-wrap: pretty; }
+
+.panel { flex: 1; min-height: 0; min-width: 0; border-radius: var(--radius-lg); overflow: hidden; }
+.drawing, .drawing svg { display: block; width: 100%; height: 100%; }
+.pendulum { animation: swing var(--motion-swing) ease-in-out infinite alternate; }
+@keyframes swing { to { transform: rotate(-34deg); } }
+
+.actions, .actions form { display: flex; gap: var(--space-sm); }
+.actions form { flex: 1; flex-direction: column; }
+.button { flex: 1; min-height: var(--size-button); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-md); font-family: var(--font-body-strong); font-weight: var(--font-body-strong-weight); font-size: var(--type-lead-size); line-height: var(--type-lead-line); cursor: pointer; white-space: nowrap; transition: transform var(--motion-fast) var(--motion-easing); }
+.button:active { transform: scale(0.98); }
+.button.primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.button.quiet { background: var(--color-surface); color: var(--color-ink); }
+.actions form .button { flex: none; }
+.field { width: 100%; min-height: var(--size-button); padding: 0 var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-md); background: var(--color-bg); font-size: var(--type-lead-size); }
+
+/* Straighten: the photo as big as the panel allows, whatever its shape */
+.crop { height: 100%; padding: var(--space-lg); background: var(--color-surface); }
+.crop { display: grid; place-items: center; container-type: size; }
+.crop-photo { position: relative; aspect-ratio: var(--ratio); width: min(100cqw, 100cqh * var(--ratio)); }
+.crop-photo img { display: block; width: 100%; height: 100%; border-radius: var(--radius-sm); user-select: none; }
+.crop-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.crop-photo polygon { fill: none; stroke: var(--color-ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.corner { position: absolute; width: var(--size-tap); height: var(--size-tap); padding: 0; border: 0; background: none; transform: translate(-50%, -50%); touch-action: none; cursor: grab; display: grid; place-items: center; border-radius: var(--radius-pill); }
+.corner:active { cursor: grabbing; }
+.corner::before { content: ""; width: var(--size-corner); height: var(--size-corner); border: 2px solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-bg); }
+
+/* The pages of a longer piece */
+.pages { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-sm); min-width: 0; }
+.pages ol { flex: 1; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; margin: 0; padding: 0; list-style: none; }
+.pages li { flex: none; }
+.thumb { position: relative; display: block; width: var(--size-tap); height: var(--size-tap); padding: 0; border: 2px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface); overflow: hidden; cursor: pointer; }
+.thumb[aria-current] { border-color: var(--color-ink); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; }
+.thumb span { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--type-caption-size); font-weight: var(--font-body-strong-weight); color: var(--color-ink); }
+.page-tools { flex: none; display: flex; }
+.page-edit { flex-basis: 100%; gap: var(--space-md); }
+.page-tools button { min-width: var(--size-tap); min-height: var(--size-tap); padding: 0; border: 0; background: none; color: var(--color-ink); font-size: var(--type-caption-size); font-weight: var(--font-body-strong-weight); cursor: pointer; }
+.page-tools button:disabled { color: var(--color-muted); opacity: 0.4; cursor: default; }
+
+/* Result */
+.result { position: relative; }
+.result .actions { order: 1; }
+.result .panel { overflow: auto; }
+.result .photo { background: var(--color-surface); padding: var(--space-md); }
+.result .photo img { display: block; width: 100%; }
+.result .photo img + img { margin-top: var(--space-md); }
+.result .notes { border: 2px solid var(--color-line); padding: var(--space-sm); }
+.result[data-show="notation"] .photo, .result[data-show="photo"] .notes { display: none; }
+.button.small { position: absolute; top: var(--space-sm); right: var(--space-md); flex: none; min-height: var(--size-tap); padding: 0; background: none; font-size: var(--type-caption-size); }
+
+@media (min-width: 900px) {
+  .phone { display: none !important; }
+  .laptop { display: revert !important; }
+
+  .screen { display: grid; grid-template: 1fr auto auto / var(--size-side) 1fr; gap: var(--space-md) var(--space-xl); padding: var(--space-xl); }
+  .screen .panel { grid-area: 1 / 2 / 4 / 3; }
+  .screen .actions { grid-row: 3; }
+  .screen .words, .screen .pages, .screen .actions { padding-left: var(--space-sm); }
+  .screen h1 { font-size: var(--type-hero-size); line-height: var(--type-hero-line); margin-bottom: var(--space-md); }
+  .screen .help { font-size: var(--type-lead-size); line-height: var(--type-lead-line); max-width: 20em; }
+  .button, .actions form .button { flex: none; min-width: var(--size-buttonWide); align-self: flex-start; }
+
+  .result { display: grid; grid-template: auto 1fr / var(--size-side) 1fr; gap: var(--space-lg); padding: var(--space-xl); }
+  .result .words { grid-area: 1 / 1 / 2 / 3; padding-left: var(--space-sm); }
+  .result .actions { order: 0; grid-area: 1 / 2; align-self: end; justify-self: end; }
+  .result .panel.photo, .result .panel.notes { display: block; }
+  .result .notes { padding: var(--space-md); }
+}
+/* A low laptop window: smaller headline so everything still fits */
+@media (min-width: 900px) and (max-height: 560px) {
+  .screen h1 { font-size: var(--type-display-size); line-height: var(--type-display-line); }
+}
