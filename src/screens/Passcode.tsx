@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../components/Button";
 import { Drawing } from "../components/Drawing";
 import { Screen } from "../components/Screen";
-import { enterPasscode } from "../lib/read";
+import { explain } from "../lib/problems";
+import { enterPasscode, ReadError } from "../lib/read";
 
 export function Passcode({ problem, onDone }: { problem?: string; onDone: () => void }) {
   const [passcode, setPasscode] = useState("");
@@ -17,7 +18,12 @@ export function Passcode({ problem, onDone }: { problem?: string; onDone: () => 
       await enterPasscode(passcode.trim());
       onDone();
     } catch (e) {
-      setHelp((e as Error).message);
+      const reason = e instanceof ReadError ? e.reason : "other";
+      setHelp(
+        reason === "passcode" ? "That passcode isn't right."
+        : reason === "offline" || reason === "lost" ? "No connection. Check your internet, then try again."
+        : explain(e, [1], 1).help.replace("while reading", "while checking"),
+      );
       setBusy(false);
     }
   }

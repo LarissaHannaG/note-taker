@@ -15,6 +15,9 @@ export type Reading = {
   parts: { name: string; clef: Clef; bars: string[][] }[]
 }
 
+/** Nothing on the picture could be read. */
+export const isEmpty = (r: Reading) => !r.readable || !r.parts.some((p) => p.bars.length)
+
 type Pitch = { step: string; alter: number; octave: number }
 type Note = {
   pitches: Pitch[] // empty for a rest

@@ -92,6 +92,53 @@ function fixOctave(staff: Voice): Voice {
   return { ...staff, bars: staff.bars.map((bar) => bar.map(up)) }
 }
 
+const heightOf = (pitch: string) => 'CDEFGAB'.indexOf(pitch[0]) + 7 * Number(pitch.at(-1))
+
+/** Gives a staff that two voices share to both: the top note of each chord to the first, the rest to the second. */
+function share(staff: Voice, names: string[]): Voice[] {
+  return names.map((name, which) => ({
+    ...staff,
+    name,
+    bars: staff.bars.map((bar) =>
+      bar.map((note) =>
+        note.trim().replace(/^\S+/, (chord) => {
+          const [top, ...others] = chord.split('+').sort((a, b) => heightOf(b) - heightOf(a))
+          return which && others.length ? others.reverse().join('+') : top
+        }),
+      ),
+    ),
+  }))
+}
+
+/** "Soprano Alto" is one staff for two voices. */
+const VOICES = 'soprano|mezzo|alto|tenor|baritone|bass'
+const twoVoices = (name: string) => new RegExp(`^(${VOICES})[\\s/&+,-]+(${VOICES})$`, 'i').exec(name.trim())?.slice(1)
+
+/**
+ * Splits the staves that are shared by two voices. When a voice is sometimes printed as two staves (or with
+ * separate stems) and sometimes as one with chords, both halves keep singing all the way through.
+ */
+function shareStaves(pages: Reading[]): Reading[] {
+  const named = pages.map((page) => ({ ...page, parts: page.parts.flatMap((p) => { const two = twoVoices(p.name); return two ? share(p, two) : [p] }) }))
+  const halves = new Map<string, string[]>()
+  const withChords = new Set<string>()
+  for (const page of named) {
+    for (const part of page.parts) {
+      const same = page.parts.filter((p) => p.name && family(p.name) === family(part.name))
+      if (same.length === 2) halves.set(family(part.name), same.map((p) => p.name))
+      if (same.length === 1 && part.bars.flat().some((note) => /^\S+\+/.test(note.trim()))) withChords.add(family(part.name))
+    }
+  }
+  return named.map((page) => ({
+    ...page,
+    parts: page.parts.flatMap((part) => {
+      const names = halves.get(family(part.name))
+      const alone = page.parts.filter((p) => family(p.name) === family(part.name)).length === 1
+      return names && alone && withChords.has(family(part.name)) ? share(part, names) : [part]
+    }),
+  }))
+}
+
 /** Works out the time signature from the bars, for a piece whose first page doesn't print one. */
 function guessTime(page: Reading): string {
   const until = Math.min(...page.signs.filter((s) => s.kind === 'time').map((s) => s.bar - 1), barsOf(page))
@@ -114,7 +161,7 @@ const rests = (n: number) => Array.from({ length: n }, () => ['r bar'])
 
 /** Joins the pages of one piece, in order, into a single reading with the bars counted straight through. */
 export function joinPages(readings: Reading[]): Joined {
-  const pages = readings.map((page) => ({ ...page, parts: page.parts.map(fixOctave) }))
+  const pages = shareStaves(readings).map((page) => ({ ...page, parts: page.parts.map(fixOctave) }))
   const [first] = pages
   const voices: Voice[] = []
   const signs: Reading['signs'] = []

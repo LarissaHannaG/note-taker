@@ -1,11 +1,21 @@
 import { level } from "./level";
+import { cuts } from "./rows";
 import { straighten, type Corners } from "./straighten";
 
 /** Photos bigger than this are scaled down on opening: iPhones refuse larger canvases. */
 const MAX_SIDE = 4000;
 
+/**
+ * Claude sees pictures up to this size without shrinking them. Smaller ones are enlarged: small note heads
+ * are then read much more reliably, and faster.
+ */
+const SIDE = 2560;
+const AREA = 3_700_000;
+const BIGGEST = 2;
+
 export type Photo = { url: string; width: number; height: number };
-export type Page = { url: string; base64: string };
+/** `pieces` are the pictures that get read, from top to bottom: the rows of a full page, or the whole page. */
+export type Page = { url: string; pieces: string[] };
 
 /** Opens a picture file, turned the right way up. Fails if the browser can't show it. */
 export async function openPhoto(file: File): Promise<Photo> {
@@ -22,7 +32,7 @@ export async function openPhoto(file: File): Promise<Photo> {
   }
 }
 
-/** Cuts the page out of the photo, makes it flat and levels the staves. Corners go from 0 to 1 across the photo. */
+/** Cuts the page out of the photo, makes it flat, levels the staves and divides it into rows. Corners go from 0 to 1 across the photo. */
 export async function flatten({ url: source, width, height }: Photo, corners: Corners): Promise<Page> {
   const img = new Image();
   img.src = source;
@@ -43,5 +53,20 @@ export async function flatten({ url: source, width, height }: Photo, corners: Co
   pixels.data.set(flat.data);
   context.putImageData(pixels, 0, 0);
   const url = out.toDataURL("image/jpeg", 0.9);
-  return { url, base64: url.slice(url.indexOf(",") + 1) };
+  const edges = [0, ...cuts(flat), flat.height];
+  const pieces = edges.slice(1).map((bottom, i) => {
+    const height = bottom - edges[i];
+    const scale = Math.min(BIGGEST, SIDE / Math.max(flat.width, height), Math.sqrt(AREA / (flat.width * height)));
+    const piece = document.createElement("canvas");
+    piece.width = Math.round(flat.width * scale);
+    piece.height = Math.round(height * scale);
+    const drawn = piece.getContext("2d")!;
+    drawn.imageSmoothingQuality = "high";
+    drawn.drawImage(out, 0, edges[i], flat.width, height, 0, 0, piece.width, piece.height);
+    const picture = piece.toDataURL("image/jpeg", 0.9);
+    piece.width = piece.height = 0;
+    return picture.slice(picture.indexOf(",") + 1);
+  });
+  out.width = out.height = 0;
+  return { url, pieces };
 }

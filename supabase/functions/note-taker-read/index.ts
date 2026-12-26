@@ -11,6 +11,8 @@
 import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
 
 const MODEL = "claude-sonnet-5-6"; // "claude-opus-5-6" reads slightly better, at about twice the price
+const LIMIT = 145_000; // Supabase ends the function 150 seconds after it started, for every photo it is reading
+const STARTED = Date.now();
 const MAX_PHOTO = 7_000_000; // base64 characters, about 5 MB
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
@@ -22,7 +24,11 @@ const cors = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const PROMPT = `Transcribe this photo of a page of printed sheet music, exactly as printed. It may be one page from the middle of a longer piece.
+/** `reason` is what the app explains (src/lib/problems.ts); `error` is for reading the logs or testing by hand. */
+const refuse = (reason: string, error: string, status: number) => reply({ reason, error }, status);
+class Stopped extends Error {}
+
+const PROMPT = `Transcribe this photo of a page of printed sheet music, exactly as printed. It may be one page, or only a few rows of a page, from the middle of a longer piece.
 
 Parts
 - One part per voice, from top to bottom, with the same parts on every row of the page. Name them as printed, writing S, A, T and B as Soprano, Alto, Tenor and Bass. If two staves share a name, number them: Soprano 1, Soprano 2. Without a printed name, leave the name empty.
@@ -91,27 +97,46 @@ function given(req: Request) {
 }
 
 async function readPhoto(photo: string, type: (typeof PHOTO_TYPES)[number]) {
-  const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY"), timeout: 140_000, maxRetries: 1 });
+  const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY"), timeout: LIMIT, maxRetries: 2 });
+  const left = STARTED + LIMIT - Date.now();
   const response = await client.beta.messages
-    .stream({
-      model: MODEL,
-      max_tokens: 32_000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // if Claude declines, the API retries on another model
-      output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: type, data: photo } },
-            { type: "text", text: PROMPT },
-          ],
-        },
-      ],
-    })
+    .stream(
+      {
+        model: MODEL,
+        max_tokens: 32_000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default", // if Claude declines, the API retries on another model
+        output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "image", source: { type: "base64", media_type: type, data: photo } },
+              { type: "text", text: PROMPT },
+            ],
+          },
+        ],
+      },
+      { signal: AbortSignal.timeout(left > 0 ? left : LIMIT) },
+    )
     .finalMessage();
-  if (response.stop_reason !== "end_turn") throw new Error(`stopped: ${response.stop_reason}`);
+  if (response.stop_reason !== "end_turn") throw new Stopped(String(response.stop_reason));
   return JSON.parse(response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join(""));
+}
+
+function whyNot(e: unknown) {
+  if (e instanceof Stopped) {
+    if (e.message === "refusal") return refuse("declined", "Claude declined to read this.", 502);
+    if (e.message === "max_tokens") return refuse("full", "Too many notes for one answer.", 502);
+    return refuse("other", `Claude stopped early: ${e.message}`, 502);
+  }
+  if (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionTimeoutError) return refuse("slow", "Reading took too long.", 504);
+  if (e instanceof Anthropic.APIError) {
+    if (e.status === 402 || /credit balance|usage limits/i.test(e.message)) return refuse("credit", "The API credit or spend limit is used up.", 502);
+    if (e.status === 401 || e.status === 403) return refuse("key", "The API key isn't working.", 502);
+    if (e.status === 429 || e.status === 529 || e.status === 503) return refuse("busy", "Claude is busy.", 503);
+  }
+  return refuse("other", "Reading didn't work this time.", 502);
 }
 
 Deno.serve(async (req) => {
@@ -119,25 +144,25 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply({ error: "Use POST." }, 405);
 
   const secret = Deno.env.get("NOTE_TAKER_PASSCODE") ?? "";
-  if (secret.length < 8) return reply({ error: "The passcode isn't set up yet, or it's shorter than 8 characters." }, 500);
+  if (secret.length < 8) return refuse("other", "The passcode isn't set up yet, or it's shorter than 8 characters.", 500);
   if (!(await matches(given(req), secret))) {
     await new Promise((done) => setTimeout(done, 1000)); // slows down guessing
-    return reply({ error: "That passcode isn't right." }, 401);
+    return refuse("passcode", "That passcode isn't right.", 401);
   }
 
   const body = await req.json().catch(() => null);
   // Without a photo, this only checks the passcode.
   if (!body?.photo) return reply({ ok: true });
-  if (typeof body.photo !== "string" || !PHOTO_TYPES.includes(body.type)) return reply({ error: "This kind of picture doesn't work. Try a JPG or PNG." }, 400);
-  if (body.photo.length > MAX_PHOTO) return reply({ error: "The photo is too big." }, 413);
+  if (typeof body.photo !== "string" || !PHOTO_TYPES.includes(body.type)) return refuse("photo", "This kind of picture doesn't work. Try a JPG or PNG.", 400);
+  if (body.photo.length > MAX_PHOTO) return refuse("photo", "The photo is too big.", 413);
 
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return reply({ error: "Reading isn't set up yet: the API key is missing." }, 500);
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return refuse("key", "The API key is missing.", 500);
+  const begun = Date.now();
   try {
     return reply({ reading: await readPhoto(body.photo, body.type) });
   } catch (e) {
-    console.error("reading failed:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : String(e));
-    if (e instanceof Anthropic.AuthenticationError) return reply({ error: "The API key isn't working. Check it in Supabase." }, 502);
-    if (e instanceof Anthropic.RateLimitError) return reply({ error: "Too many pages at once. Try again in a minute." }, 502);
-    return reply({ error: "Reading didn't work this time. If it keeps happening, check the credit on the Anthropic account." }, 502);
+    const seconds = Math.round((Date.now() - begun) / 1000);
+    console.error(`reading failed after ${seconds} s:`, e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : String(e));
+    return whyNot(e);
   }
 });
