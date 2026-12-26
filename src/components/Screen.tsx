@@ -10,16 +10,21 @@ type Props = {
   actions: ReactNode;
   /** Something small between the words and the panel. */
   extra?: ReactNode;
+  /** A short explanation right above the buttons. */
+  hint?: ReactNode;
+  /** Buttons below each other, for long words. */
+  stacked?: boolean;
 };
 
 /** Words and buttons on the left, one big panel on the right; stacked on a phone. */
-export function Screen({ label, title, help, children, actions, extra }: Props) {
+export function Screen({ label, title, help, children, actions, extra, hint, stacked }: Props) {
   return (
     <main className="screen">
       <Words label={label} title={title} help={help} />
       {extra}
       <div className="panel">{children}</div>
-      <div className="actions">{actions}</div>
+      {hint && <p className="hint">{hint}</p>}
+      <div className={stacked ? "actions stacked" : "actions"}>{actions}</div>
     </main>
   );
 }

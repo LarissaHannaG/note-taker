@@ -1,8 +1,9 @@
+import type { Gap } from './gaps'
 import type { Clef, Reading } from './musicxml'
 
 type Voice = { name: string; clef: Clef; bars: string[][] }
 
-/** `unsure` lists the pages (from 1) where it wasn't obvious which voice is which. */
+/** `unsure` lists the items (from 1) where it wasn't obvious which voice is which. */
 export type Joined = { reading: Reading; unsure: number[] }
 
 /** "Soprano 2" and "Soprano II" both belong to "soprano". */
@@ -159,10 +160,25 @@ function guessTime(page: Reading): string {
 const barsOf = (page: Reading) => Math.max(0, ...page.parts.map((p) => p.bars.length))
 const rests = (n: number) => Array.from({ length: n }, () => ['r bar'])
 
-/** Joins the pages of one piece, in order, into a single reading with the bars counted straight through. */
-export function joinPages(readings: Reading[]): Joined {
-  const pages = shareStaves(readings).map((page) => ({ ...page, parts: page.parts.map(fixOctave) }))
-  const [first] = pages
+/** Empty bars for a gap: enough to stand out as an empty line, whatever program shows them. */
+const GAP_BARS = 4
+
+/** How long a bar is, in whole notes. */
+const lengthOf = (time: string) => { const [beats, type] = time.split('/').map(Number); return beats / type }
+
+/** Claude names the voices in English; the app speaks German. */
+const GERMAN: Record<string, string> = { soprano: 'Sopran', alto: 'Alt', baritone: 'Bariton', voice: 'Stimme' }
+const inGerman = (name: string) => name.replace(/\b(soprano|alto|baritone|voice)\b/gi, (word) => GERMAN[word.toLowerCase()])
+
+/**
+ * Joins the pages of one piece, in order, into a single reading with the bars counted straight through.
+ * A gap becomes a line of empty bars. Nothing runs on across it: slurs and words end before it.
+ */
+export function joinPages(items: (Reading | Gap)[]): Joined {
+  const read = shareStaves(items.filter((i): i is Reading => !('gap' in i))).map((page) => ({ ...page, parts: page.parts.map(fixOctave) }))
+  const [first] = read
+  const gaps: NonNullable<Reading['gaps']> = []
+  let afterGap = false
   const voices: Voice[] = []
   const signs: Reading['signs'] = []
   const unsure: number[] = []
@@ -172,9 +188,23 @@ export function joinPages(readings: Reading[]): Joined {
   let time = start
   let previous: { staves: Voice[]; voices: Voice[] } = { staves: [], voices: [] }
 
-  pages.forEach((page, index) => {
+  let next = 0
+  items.forEach((item, index) => {
+    if ('gap' in item) {
+      gaps.push({ bar: count + 1, bars: GAP_BARS, text: item.gap })
+      count += GAP_BARS
+      for (const voice of voices) voice.bars.push(...rests(GAP_BARS))
+      afterGap = true
+      return
+    }
+    const page = read[next++]
     const bars = barsOf(page)
-    if (index) {
+    if (page !== first) {
+      // The time may have changed on the part that's missing.
+      if (afterGap && !page.time) {
+        const guess = guessTime(page)
+        if (lengthOf(guess) !== lengthOf(time)) page.time = guess
+      }
       // What's printed at the top of a page is a change if it differs from how the last page ended.
       if (page.key !== key) signs.push({ bar: count + 1, kind: 'key', value: String(page.key) })
       if (page.time && page.time !== time) signs.push({ bar: count + 1, kind: 'time', value: page.time })
@@ -203,20 +233,21 @@ export function joinPages(readings: Reading[]): Joined {
         voices.splice(after + 1, 0, voice)
       } else if (staff.name.length > voice.name.length) voice.name = staff.name // Soprano becomes Soprano 2
       after = voices.indexOf(voice)
-      reopenSlur(voice, staff.bars)
-      const own = openSlur(voice.bars) ? endSlur(staff.bars) : staff.bars
+      if (!afterGap) reopenSlur(voice, staff.bars)
+      const own = !afterGap && openSlur(voice.bars) ? endSlur(staff.bars) : staff.bars
       // Bars that are missing at the end stay empty, so they're pointed out later.
       voice.bars.push(...Array.from({ length: bars }, (_, b) => own[b] ?? []))
       return voice
     })
-    if (index && !same) unsure.push(index + 1)
+    if (page !== first && !same) unsure.push(index + 1)
     count += bars
     for (const voice of voices) voice.bars.push(...rests(count - voice.bars.length))
     previous = { staves: page.parts, voices: mapped }
+    afterGap = false
   })
 
   return {
-    reading: { readable: true, title: first.title, tempo: first.tempo, key: first.key, time: start, signs, parts: voices.map((v, i) => ({ ...v, name: v.name || `Voice ${i + 1}` })) },
+    reading: { readable: true, title: first.title, tempo: first.tempo, key: first.key, time: start, signs, gaps, parts: voices.map((v, i) => ({ ...v, name: inGerman(v.name || `Voice ${i + 1}`) })) },
     unsure,
   }
 }

@@ -17,6 +17,8 @@ export type Reason =
   | "declined" // Claude didn't want to read it
   | "full" // more notes than fit in one answer
   | "photo" // the picture itself can't be used
+  | "unreadable" // Claude found no music on it
+  | "stopped" // cancelled before it was done
   | "other";
 
 export class ReadError extends Error {

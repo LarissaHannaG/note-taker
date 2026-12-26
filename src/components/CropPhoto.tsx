@@ -2,7 +2,7 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import type { Photo } from "../lib/photo";
 import type { Corners, Point } from "../lib/straighten";
 
-const NAMES = ["Top left corner", "Top right corner", "Bottom right corner", "Bottom left corner"];
+const NAMES = ["Ecke oben links", "Ecke oben rechts", "Ecke unten rechts", "Ecke unten links"];
 const STEP = 0.005;
 const ARROWS: Record<string, Point> = {
   ArrowLeft: { x: -STEP, y: 0 },
@@ -46,7 +46,7 @@ export function CropPhoto({ photo, corners, onChange }: Props) {
   return (
     <div className="crop">
       <div className="crop-photo" style={{ "--ratio": width / height } as CSSProperties}>
-        <img src={photo.url} alt="Your photo" draggable={false} />
+        <img src={photo.url} alt="Dein Foto" draggable={false} />
         <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
           <polygon points={corners.map((c) => `${c.x},${c.y}`).join(" ")} />
         </svg>
@@ -55,7 +55,7 @@ export function CropPhoto({ photo, corners, onChange }: Props) {
             key={NAMES[i]}
             type="button"
             className="corner"
-            aria-label={`${NAMES[i]}, move with the arrow keys`}
+            aria-label={`${NAMES[i]}, mit den Pfeiltasten verschieben`}
             style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }}
             onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
             onPointerMove={drag(i)}

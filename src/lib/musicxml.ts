@@ -12,6 +12,8 @@ export type Reading = {
   key: number
   time: string
   signs: Sign[]
+  /** Empty bars that stand for something that couldn't be read. Only the app adds these, when it joins the pages. */
+  gaps?: { bar: number; bars: number; text: string }[]
   parts: { name: string; clef: Clef; bars: string[][] }[]
 }
 
@@ -27,6 +29,7 @@ type Note = {
   length: number
   wholeBar: boolean
   tie: boolean
+  tied: Pitch[] // the notes of a chord that go on in the next one
   slurStart: boolean
   slurStop: boolean
   marks: string[]
@@ -35,8 +38,8 @@ type Note = {
 }
 type Meter = { beats: number; beatType: number; length: number }
 
-/** `check` lists the bars whose notes don't add up, so they're worth a closer look. */
-export type Result = { xml: string; check: number[] }
+/** `check` lists the bars whose notes don't add up, so they're worth a closer look. `gaps` lists the bars where something is missing. */
+export type Result = { xml: string; check: number[]; gaps: number[] }
 
 const QUARTER = 48
 const TYPES: Record<string, string> = { '1': 'whole', '2': 'half', '4': 'quarter', '8': 'eighth', '16': '16th', '32': '32nd' }
@@ -85,6 +88,7 @@ function parseNote(token: string, bar: Meter): Note | null {
     length: wholeBar ? bar.length : (plain * (2 - 0.5 ** dots.length) * (triplet ? 2 : 3)) / 3,
     wholeBar,
     tie: marks.includes('~'),
+    tied: [],
     slurStart: marks.includes('('),
     slurStop: marks.includes(')'),
     marks,
@@ -111,6 +115,7 @@ function settle(notes: Note[]) {
       }
     }
   })
+  notes.forEach((n, i) => { n.tied = n.tie ? n.pitches.filter((p) => notes[i + 1].pitches.some((q) => samePitch(p, q))) : [] })
   let open: Note | null = null
   let last: Note | null = null // the last sounding note since the slur began
   for (const n of notes) {
@@ -215,7 +220,8 @@ function writeBar(notes: Note[], bar: Meter, key: number, tiedInto: Pitch[], inW
     const next: Pitch[] = []
     n.pitches.forEach((p, chord) => {
       const stop = held.some((h) => samePitch(h, p))
-      if (n.tie) next.push(p)
+      const start = n.tied.includes(p)
+      if (start) next.push(p)
       const place = p.step + p.octave
       const usual = shown.get(place) ?? inKey(p.step, key)
       let accidental = ''
@@ -223,7 +229,6 @@ function writeBar(notes: Note[], bar: Meter, key: number, tiedInto: Pitch[], inW
         accidental = `<accidental>${ACCIDENTALS[p.alter]}</accidental>`
         shown.set(place, p.alter)
       }
-      const start = n.tie
       let notations = (stop ? '<tied type="stop"/>' : '') + (start ? '<tied type="start"/>' : '')
       if (!chord) {
         notations += tuplet[i] + (n.slurStop ? '<slur type="stop" number="1"/>' : '') + (n.slurStart ? '<slur type="start" number="1"/>' : '')
@@ -258,6 +263,9 @@ export function toMusicXml(reading: Reading): Result {
     return { key, time, changed: !i || !!newKey || !!newTime }
   })
 
+  const gaps = reading.gaps ?? []
+  const gapAt = (bar: number) => gaps.find((g) => g.bar === bar)
+  const gapEnds = (bar: number) => gaps.some((g) => g.bar - 1 + g.bars === bar)
   const unclear = new Set<number>() // bars that are missing in a voice, or have something unreadable in them
   const parts = reading.parts.map((part) => {
     const bars = layout.map((l, i) => {
@@ -265,7 +273,9 @@ export function toMusicXml(reading: Reading): Result {
       if (notes.length !== part.bars[i]?.length || !notes.length) unclear.add(i + 1)
       return notes.length ? notes : [parseNote('r bar', l.time)!]
     })
-    settle(bars.flat())
+    // Nothing is tied or slurred across a gap.
+    const edges = [0, ...gaps.flatMap((g) => [g.bar - 1, g.bar - 1 + g.bars]), count]
+    edges.slice(1).forEach((end, i) => settle(bars.slice(edges[i], end).flat()))
     // Notes under a treble clef with a small 8 are read as written, but sound an octave lower.
     if (part.clef === 'treble-8') for (const n of bars.flat()) for (const p of n.pitches) p.octave -= 1
     return { ...part, bars }
@@ -285,10 +295,10 @@ export function toMusicXml(reading: Reading): Result {
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
-<work><work-title>${escape(reading.title || 'Untitled')}</work-title></work>
+<work><work-title>${escape(reading.title || 'Ohne Titel')}</work-title></work>
 <identification><encoding><software>note-taker</software></encoding></identification>
 <part-list>
-${parts.map((p, i) => `<score-part id="P${i + 1}"><part-name>${escape(p.name || `Voice ${i + 1}`)}</part-name></score-part>`).join('\n')}
+${parts.map((p, i) => `<score-part id="P${i + 1}"><part-name>${escape(p.name || `Stimme ${i + 1}`)}</part-name></score-part>`).join('\n')}
 </part-list>
 `
   parts.forEach((part, index) => {
@@ -299,6 +309,9 @@ ${parts.map((p, i) => `<score-part id="P${i + 1}"><part-name>${escape(p.name || 
       const bar = i + 1
       const l = layout[i]
       xml += `<measure number="${pickup ? i : bar}"${pickup && !i ? ' implicit="yes"' : ''}>\n`
+      // A gap gets a line of its own.
+      if (i && (gapAt(bar) || gapEnds(bar - 1))) xml += '<print new-system="yes"/>\n'
+      if (gapAt(bar)) inWord.length = 0
       const end = ending(bar)
       if (at(bar, 'repeat-start') || (end && end !== ending(bar - 1))) {
         xml += `<barline location="left">${at(bar, 'repeat-start') ? '<bar-style>heavy-light</bar-style>' : ''}`
@@ -316,14 +329,19 @@ ${parts.map((p, i) => `<score-part id="P${i + 1}"><part-name>${escape(p.name || 
           `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${tempo}</per-minute></metronome></direction-type>` +
           `<sound tempo="${tempo}"/></direction>\n`
       }
+      // Programs differ in what they show, and some show one voice at a time: a mark at the top, and words in every voice.
+      const say = (what: string) => (xml += `<direction placement="above"><direction-type>${what}</direction-type></direction>\n`)
+      if (!index && gapAt(bar)) say(`<rehearsal enclosure="square" font-weight="bold">${escape(gapAt(bar)!.text)}</rehearsal>`)
+      if (gapAt(bar - 1)) say(`<words font-weight="bold">${escape(gapAt(bar - 1)!.text)}</words>`)
       const written = writeBar(notes, l.time, l.key, held, inWord)
       held = written.held
       xml += written.out
       const last = bar === count
       const back = at(bar, 'repeat-end')
       const closes = end && end !== ending(bar + 1)
-      if (back || closes || last) {
-        xml += `<barline location="right">${back || last ? '<bar-style>light-heavy</bar-style>' : ''}`
+      const edge = !!gapAt(bar + 1) || gapEnds(bar) // a double line on both sides of a gap
+      if (back || closes || last || edge) {
+        xml += `<barline location="right">${back || last ? '<bar-style>light-heavy</bar-style>' : edge ? '<bar-style>light-light</bar-style>' : ''}`
         if (closes) xml += `<ending number="${end}" type="stop"/>`
         xml += `${back ? '<repeat direction="backward"/>' : ''}</barline>\n`
       }
@@ -331,5 +349,5 @@ ${parts.map((p, i) => `<score-part id="P${i + 1}"><part-name>${escape(p.name || 
     })
     xml += '</part>\n'
   })
-  return { xml: `${xml}</score-partwise>\n`, check }
+  return { xml: `${xml}</score-partwise>\n`, check, gaps: gaps.map((g) => (pickup ? g.bar - 1 : g.bar)) }
 }

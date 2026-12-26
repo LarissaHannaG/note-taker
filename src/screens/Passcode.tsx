@@ -7,7 +7,7 @@ import { enterPasscode, ReadError } from "../lib/read";
 
 export function Passcode({ problem, onDone }: { problem?: string; onDone: () => void }) {
   const [passcode, setPasscode] = useState("");
-  const [help, setHelp] = useState(problem ?? "You only need it once on this device.");
+  const [help, setHelp] = useState(problem ?? "Du brauchst es nur einmal auf diesem Gerät.");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -20,9 +20,9 @@ export function Passcode({ problem, onDone }: { problem?: string; onDone: () => 
     } catch (e) {
       const reason = e instanceof ReadError ? e.reason : "other";
       setHelp(
-        reason === "passcode" ? "That passcode isn't right."
-        : reason === "offline" || reason === "lost" ? "No connection. Check your internet, then try again."
-        : explain(e, [1], 1).help.replace("while reading", "while checking"),
+        reason === "passcode" ? "Das Passwort stimmt nicht."
+        : reason === "offline" || reason === "lost" ? "Keine Verbindung. Prüf deine Internetverbindung und versuch es nochmal."
+        : explain(e, [1], 1).help.replace("Beim Lesen", "Beim Prüfen"),
       );
       setBusy(false);
     }
@@ -30,13 +30,13 @@ export function Passcode({ problem, onDone }: { problem?: string; onDone: () => 
 
   return (
     <Screen
-      label="Hello"
-      title="Passcode, please."
+      label="Hallo"
+      title="Passwort, bitte."
       help={help}
       actions={
         <form onSubmit={submit}>
-          <input className="field" type="password" aria-label="Passcode" autoComplete="current-password" value={passcode} onChange={(e) => setPasscode(e.target.value)} />
-          <Button type="submit" aria-disabled={busy}>{busy ? "Checking" : "Continue"}</Button>
+          <input className="field" type="password" aria-label="Passwort" autoComplete="current-password" value={passcode} onChange={(e) => setPasscode(e.target.value)} />
+          <Button type="submit" aria-disabled={busy}>{busy ? "Wird geprüft" : "Weiter"}</Button>
         </form>
       }
     >

@@ -27,7 +27,7 @@ See `design/directions.html` for the screens (laptop first, phones below). Earli
 Plus the off-white `#F2F1EC` for paper and a few darker tones for shadows and sides.
 
 ## Fonts
-- **Instrument Sans 600**, letter-spacing -0.045em, for headlines. Short sentences with a full stop ("Snap your sheet.").
+- **Instrument Sans 600**, letter-spacing -0.045em, for headlines. Short sentences with a full stop ("Rück es gerade.").
 - **Instrument Sans 400 / 600** for everything else.
 
 ## The bold choice
@@ -41,27 +41,36 @@ The little Poppy orange note with a face: it smiles while things go well and loo
 **Phone:** everything stacked: label, headline (45 px), help line, panel, buttons across the full width.
 
 ## Rules
-1. One thing to do per screen: one black button, at most one grey button next to it. The only extra is the small "New sheet" at the top right of the phone's result screen.
+1. One thing to do per screen: one black button, at most one grey button next to it. The only extras are the small "Neue Noten" at the top right of the phone's result screen, and the grey button where a page is missing.
 2. Colour lives only in the drawings. Buttons, labels and notation stay black, white and grey. No shadows.
 3. The result screen has no drawing: the space belongs to the notation, on a laptop with the photo next to it.
 
 ## Screens
+All texts are German, with "du" (Larissa, 26 Dec: the target users mainly speak German).
+
 | Step | Headline | Help line | In the big panel | Buttons |
 |---|---|---|---|---|
-| Hello (once per device) | Passcode, please. | You only need it once on this device. | `drawings/gramophone.svg` | passcode field, Continue |
-| 1 of 4, laptop | Add your sheet. | Upload a sharp photo of each page, taken straight from above. | `drawings/camera.svg` | Upload photos |
-| 1 of 4, phone | Snap your sheet. | Lay it flat and fill the frame. One photo per page. | `drawings/camera.svg` | Take photo, Upload |
-| 2 of 4 | Straighten it. | Drag the corners to the page. (several pages: "Page 2 of 3." first) | the photo with four corners to drag | Looks good, Add page |
-| 3 of 4 | Reading it. | This can take a minute. (several pages: how many are done) | `drawings/metronome.svg`, the pendulum swings (still with reduced motion) | Cancel |
-| 4 of 4, laptop | Here you go. | Compare it with your photo. | photo and notation side by side | New sheet, Download |
-| 4 of 4, phone | Here you go. | Compare it with your photo. | the notation; Photo switches to the photo | Download, Photo, small New sheet at the top |
-| No luck | Can't read it. | Try again with more light, straight from above. | `drawings/stand.svg` | New photo (phone: also Upload) |
-| Something broke | That didn't work. | what went wrong | `drawings/stand.svg` | Try again |
+| Hallo (once per device) | Passwort, bitte. | Du brauchst es nur einmal auf diesem Gerät. | `drawings/gramophone.svg` | password field, Weiter |
+| 1 von 4, laptop | Lad deine Noten hoch. | Ein scharfes Foto pro Seite, gerade von oben aufgenommen. | `drawings/camera.svg` | Fotos hochladen |
+| 1 von 4, phone | Fotografier deine Noten. | Leg das Blatt flach hin und füll das Bild aus. Ein Foto pro Seite. | `drawings/camera.svg` | Foto machen, Hochladen |
+| 2 von 4 | Rück es gerade. | Zieh die Punkte auf die Ecken der Seite. (several pages: "Seite 2 von 3." first) | the photo with four corners to drag | Passt so, Seite hinzufügen |
+| 3 von 4 | Wird gelesen. | Das kann eine Minute dauern. (several pages: how many are done) | `drawings/metronome.svg`, the pendulum swings (still with reduced motion) | Abbrechen |
+| 3 von 4, not everything read | Fast geschafft. | what went wrong, what is kept | `drawings/stand.svg` | Seite 2 nochmal, Trotzdem herunterladen |
+| Fehlende Seite (1 von 2) | Seite 2 nochmal. | Mach ein schärferes Foto, gerade von oben. Wenn dieses gut aussieht, behalt es. | the photo that failed | Neues Foto, Foto behalten |
+| Fehlende Seite, new photo | Rück es gerade. | as above; above the buttons a small line explains the two halves | the photo with four corners | Passt so, Zweite Hälfte |
+| 4 von 4, laptop | Bitte schön. | Vergleich es mit deinem Foto. | photo and notation side by side | Neue Noten, Herunterladen |
+| 4 von 4, phone | Bitte schön. | Vergleich es mit deinem Foto. | the notation; Foto switches to the photo | Herunterladen, Foto, small Neue Noten at the top |
+| Schade, no music on the photos | Nicht lesbar. | Versuch es nochmal mit mehr Licht, gerade von oben. | `drawings/stand.svg` | Neues Foto (phone: also Hochladen) |
+| Schade, nothing read | Das hat nicht geklappt. | what went wrong | `drawings/stand.svg` | depends on the problem, see `src/lib/problems.ts` |
 
-**Several pages:** the Straighten screen gets a row of small numbered pages above the buttons (on a phone above the photo), with arrows to go through them. Below it, Move earlier changes the order and Remove takes the page out. With a single photo there's only Remove photo, which goes back to the first step. The result stacks the photos. If one page can't be read, the screen names it and offers New photo and Leave it out. If the voices change on a page, the help line says so: "The voices change on page 3: check who sings what."
+Two buttons with long words sit below each other.
+
+**Several pages:** the Straighten screen gets a row of small numbered pages above the buttons (on a phone above the photo), with arrows to go through them. Below it, Nach vorne changes the order and Entfernen takes the page out. With a single photo there's only Foto entfernen, which goes back to the first step. The result stacks the photos. If the voices change on a page, the help line says so.
+
+**Missing pages:** they're photographed again one after the other, and only what's missing is read. Without them, the notes get a line of four empty bars between double bar lines, with "Seite 2 fehlt hier" in a box at the top and above every voice. In the photo column of the result, a white tile stands in the place of the photo, with a grey button "Seite 2 ergänzen".
 
 On a phone the notation uses short voice names (S1, S2, A, T, B).
 
-If bars don't add up, the result's help line names them: "Look closely at bars 2 and 4: something doesn't add up." A wrong passcode replaces the help line with "That passcode isn't right." The notation is drawn from the MusicXML file.
+If bars don't add up, the result's help line names them: "Schau dir die Takte 2 und 4 genauer an: Da geht etwas nicht auf." A wrong passcode replaces the help line with "Das Passwort stimmt nicht." The notation is drawn from the MusicXML file.
 
 The drawings have extra scenery left and right: show them with `viewBox="-350 0 1600 1200"` and `preserveAspectRatio="xMidYMid slice"` so they fill any panel. All come from `drawings/make-drawings.py`; `gramophone-wide.svg` isn't used.

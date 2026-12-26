@@ -21,6 +21,14 @@
 .actions form .button { flex: none; }
 .field { width: 100%; min-height: var(--size-button); padding: 0 var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-md); background: var(--color-bg); font-size: var(--type-lead-size); }
 
+.actions.stacked { flex-direction: column; }
+.actions.stacked .button { flex: none; }
+.hint { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-muted); text-wrap: pretty; }
+
+/* A photo that has to be taken again */
+.old-photo { height: 100%; padding: var(--space-lg); background: var(--color-surface); }
+.old-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
 /* Straighten: the photo as big as the panel allows, whatever its shape */
 .crop { height: 100%; padding: var(--space-lg); background: var(--color-surface); }
 .crop { display: grid; place-items: center; container-type: size; }
@@ -51,7 +59,9 @@
 .result .panel { overflow: auto; }
 .result .photo { background: var(--color-surface); padding: var(--space-md); }
 .result .photo img { display: block; width: 100%; }
-.result .photo img + img { margin-top: var(--space-md); }
+.result .photo > * + * { margin-top: var(--space-md); }
+.missing { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); padding: var(--space-xl) var(--space-md); border-radius: var(--radius-sm); background: var(--color-bg); text-align: center; }
+.missing .button { flex: none; align-self: center; }
 .result .notes { border: 2px solid var(--color-line); padding: var(--space-sm); }
 .result[data-show="notation"] .photo, .result[data-show="photo"] .notes { display: none; }
 .button.small { position: absolute; top: var(--space-sm); right: var(--space-md); flex: none; min-height: var(--size-tap); padding: 0; background: none; font-size: var(--type-caption-size); }
@@ -63,13 +73,16 @@
   .screen { display: grid; grid-template: 1fr auto auto / var(--size-side) 1fr; gap: var(--space-md) var(--space-xl); padding: var(--space-xl); }
   .screen .panel { grid-area: 1 / 2 / 4 / 3; }
   .screen .actions { grid-row: 3; }
-  .screen .words, .screen .pages, .screen .actions { padding-left: var(--space-sm); }
+  .screen .hint { grid-row: 2; max-width: 25em; }
+  .screen .words, .screen .pages, .screen .hint, .screen .actions { padding-left: var(--space-sm); }
   .screen h1 { font-size: var(--type-hero-size); line-height: var(--type-hero-line); margin-bottom: var(--space-md); }
   .screen .help { font-size: var(--type-lead-size); line-height: var(--type-lead-line); max-width: 20em; }
   .button, .actions form .button { flex: none; min-width: var(--size-buttonWide); align-self: flex-start; }
+  .actions.stacked { display: grid; justify-content: start; }
+  .actions.stacked .button { align-self: auto; }
 
   .result { display: grid; grid-template: auto 1fr / var(--size-side) 1fr; gap: var(--space-lg); padding: var(--space-xl); }
-  .result .words { grid-area: 1 / 1 / 2 / 3; padding-left: var(--space-sm); }
+  .result .words { grid-area: 1 / 1 / 2 / 3; padding-left: var(--space-sm); padding-right: calc(2 * var(--size-buttonWide) + var(--space-xxl)); } /* room for the buttons */
   .result .actions { order: 0; grid-area: 1 / 2; align-self: end; justify-self: end; }
   .result .panel.photo, .result .panel.notes { display: block; }
   .result .notes { padding: var(--space-md); }

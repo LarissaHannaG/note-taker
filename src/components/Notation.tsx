@@ -21,6 +21,7 @@ export function Notation({ xml }: { xml: string }) {
         backend: "svg",
         drawingParameters: "compact",
         drawTitle: true,
+        newSystemFromXML: true, // a gap where a page is missing gets its own line
         drawPartNames: true,
         drawPartAbbreviations: false,
         defaultFontFamily: tokens.font.body.family,
@@ -55,8 +56,8 @@ export function Notation({ xml }: { xml: string }) {
 
   return (
     <>
-      {state === "failed" && <p className="help">The notation can't be shown here, but you can still download the file.</p>}
-      <div ref={box} className="notation" role="img" aria-label="The notation that was read from your photo" aria-busy={state === "drawing"} />
+      {state === "failed" && <p className="help">Die Noten lassen sich hier nicht anzeigen, aber du kannst die Datei trotzdem herunterladen.</p>}
+      <div ref={box} className="notation" role="img" aria-label="Die Noten, die aus deinem Foto gelesen wurden" aria-busy={state === "drawing"} />
     </>
   );
 }

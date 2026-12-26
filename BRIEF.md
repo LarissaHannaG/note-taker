@@ -11,6 +11,7 @@ Week of 21–27 December 2026.
   3. Watch it being read
   4. Check the result: clean notation next to the photo
   5. Download the MusicXML file
+  - If some pages can't be read: photograph them again, or download the rest with the gaps marked (added by Larissa on 26 Dec)
 - **What v1 can read:** printed music with one or several pages, and one or several voices (tested with a choir page of four). Each voice becomes its own part in the file. Notes, rests, ties, slurs, staccato dots, dynamics and lyrics.
 - **Explicitly not in v1:** (park ideas here so they don't sneak in)
   - Chord names
@@ -32,4 +33,5 @@ Week of 21–27 December 2026.
 - **Timebox:** 6–8 hours (Claude's suggestion, not confirmed yet)
 - **Data:** nothing is stored. The photo is only sent off to be read.
 - **Reading the notes:** Claude Sonnet 5.6 reads each page as one straightened image, and the app joins the pages, through a small Supabase function that keeps the API key. Picked after two tests (see `NOTES.md`): nearly as accurate as Opus 5.6 at about half the price. Switching to Opus is one line.
+- **Language:** all texts in the app are German, because the target users mainly speak German (Larissa, 26 Dec).
 - **Passcode:** entered once per device, so nobody else can use Larissa's API credit.

@@ -21,7 +21,7 @@ export function Pages({ photos, current, onOpen, onMoveEarlier, onRemove }: Prop
   if (photos.length === 1) {
     return (
       <div className="pages page-tools">
-        <button type="button" onClick={onRemove}>Remove photo</button>
+        <button type="button" onClick={onRemove}>Foto entfernen</button>
       </div>
     );
   }
@@ -30,7 +30,7 @@ export function Pages({ photos, current, onOpen, onMoveEarlier, onRemove }: Prop
       <ol ref={list}>
         {photos.map((photo, i) => (
           <li key={photo.url}>
-            <button type="button" className="thumb" aria-label={`Page ${i + 1}`} aria-current={i === current ? "page" : undefined} onClick={() => onOpen(i)}>
+            <button type="button" className="thumb" aria-label={`Seite ${i + 1}`} aria-current={i === current ? "page" : undefined} onClick={() => onOpen(i)}>
               <img src={photo.url} alt="" />
               <span>{i + 1}</span>
             </button>
@@ -38,12 +38,12 @@ export function Pages({ photos, current, onOpen, onMoveEarlier, onRemove }: Prop
         ))}
       </ol>
       <div className="page-tools">
-        <button type="button" aria-label="Previous page" disabled={current === 0} onClick={() => onOpen(current - 1)}>←</button>
-        <button type="button" aria-label="Next page" disabled={current === photos.length - 1} onClick={() => onOpen(current + 1)}>→</button>
+        <button type="button" aria-label="Vorherige Seite" disabled={current === 0} onClick={() => onOpen(current - 1)}>←</button>
+        <button type="button" aria-label="Nächste Seite" disabled={current === photos.length - 1} onClick={() => onOpen(current + 1)}>→</button>
       </div>
       <div className="page-tools page-edit">
-        <button type="button" disabled={current === 0} onClick={onMoveEarlier}>Move earlier</button>
-        <button type="button" onClick={onRemove}>Remove</button>
+        <button type="button" disabled={current === 0} onClick={onMoveEarlier}>Nach vorne</button>
+        <button type="button" onClick={onRemove}>Entfernen</button>
       </div>
     </div>
   );

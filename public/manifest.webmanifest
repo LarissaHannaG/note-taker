@@ -1,7 +1,8 @@
 {
   "name": "note-taker",
   "short_name": "note-taker",
-  "description": "Turns photos of a music sheet into a MusicXML file.",
+  "description": "Macht aus Fotos von Notenblättern eine MusicXML-Datei.",
+  "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
